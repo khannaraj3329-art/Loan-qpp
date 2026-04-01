@@ -1,0 +1,97 @@
+let loans = JSON.parse(localStorage.getItem('loans')) || [];
+
+function saveData() {
+    const name = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+    const principal = parseFloat(document.getElementById('principal').value);
+    const interest = parseFloat(document.getElementById('interest').value);
+
+    if (!name || !principal) { alert("பெயர் மற்றும் அசல் அவசியம்!"); return; }
+
+    const loan = {
+        id: Date.now(),
+        name, phone, principal, interest,
+        history: []
+    };
+
+    loans.push(loan);
+    clearInputs();
+    updateUI();
+}
+
+function clearInputs() {
+    document.getElementById('name').value = '';
+    document.getElementById('phone').value = '';
+    document.getElementById('principal').value = '';
+    document.getElementById('interest').value = '';
+}
+
+function updateUI() {
+    localStorage.setItem('loans', JSON.stringify(loans));
+    const list = document.getElementById('loan-list');
+    list.innerHTML = "";
+    
+    let totalP = 0;
+    let totalI = 0;
+
+    loans.forEach((l, index) => {
+        totalP += l.principal;
+        totalI += l.interest;
+
+        list.innerHTML += `
+            <div class="loan-card">
+                <strong>${l.name}</strong> - ${l.phone}<br>
+                அசல்: ₹${l.principal} | <span class="unpaid">வட்டி: ₹${l.interest}</span>
+                <div class="btn-group">
+                    <button class="hist-btn" onclick="addPayment(${index})">+ வரவு</button>
+                    <button class="hist-btn" onclick="showHistory(${index})">History</button>
+                    <button class="edit-btn" onclick="editLoan(${index})">திருத்தம்</button>
+                    <button class="del-btn" onclick="deleteLoan(${index})">Delete</button>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById('total-p').innerText = "₹" + totalP;
+    document.getElementById('total-i').innerText = "₹" + totalI;
+}
+
+function addPayment(index) {
+    let amt = prompt("பெறப்பட்ட வட்டித் தொகையை உள்ளிடவும்:");
+    if (amt) {
+        loans[index].history.push({ date: new Date().toLocaleDateString(), amount: amt });
+        loans[index].interest -= parseFloat(amt); // வட்டி தொகையை குறைக்கும்
+        updateUI();
+    }
+}
+
+function showHistory(index) {
+    const modal = document.getElementById('historyModal');
+    const content = document.getElementById('history-content');
+    let historyHTML = "<ul>";
+    loans[index].history.forEach(h => {
+        historyHTML += `<li>${h.date} - ₹${h.amount}</li>`;
+    });
+    historyHTML += "</ul>";
+    content.innerHTML = historyHTML;
+    modal.style.display = "block";
+}
+
+function editLoan(index) {
+    let nP = prompt("புதிய அசல்:", loans[index].principal);
+    let nI = prompt("புதிய வட்டி:", loans[index].interest);
+    if(nP) loans[index].principal = parseFloat(nP);
+    if(nI) loans[index].interest = parseFloat(nI);
+    updateUI();
+}
+
+function deleteLoan(index) {
+    if(confirm("நிச்சயமாக நீக்க வேண்டுமா?")) {
+        loans.splice(index, 1);
+        updateUI();
+    }
+}
+
+function closeModal() { document.getElementById('historyModal').style.display = "none"; }
+
+updateUI();

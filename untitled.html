@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>கடன் மேலாண்மை</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <div class="container">
+        <h2>💰 கடன் மேலாண்மை</h2>
+        
+        <div id="input-section">
+            <input type="text" id="name" placeholder="பெயர்">
+            <input type="number" id="phone" placeholder="போன் நம்பர்">
+            <input type="number" id="principal" placeholder="அசல் தொகை">
+            <input type="number" id="interest" placeholder="மாத வட்டி (ரூபாய்)">
+            <button onclick="saveData()" class="save-btn">சேமிக்கவும்</button>
+        </div>
+
+        <div class="summary">
+            <div>மொத்த அசல்: <br><span id="total-p">0</span></div>
+            <div>செலுத்தாத வட்டி: <br><span id="total-i" class="unpaid">0</span></div>
+        </div>
+
+        <h3>வாடிக்கையாளர் பட்டியல்</h3>
+        <div id="loan-list"></div>
+    </div>
+
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h4>பரிவர்த்தனை வரலாறு</h4>
+            <div id="history-content"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
